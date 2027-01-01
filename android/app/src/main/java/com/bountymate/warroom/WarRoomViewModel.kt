@@ -1,6 +1,9 @@
 package com.bountymate.warroom
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -31,23 +34,23 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
 
     var backendUrl = preferences.getString(KEY_BACKEND_URL, DEFAULT_BACKEND_URL) ?: DEFAULT_BACKEND_URL
         private set
-    var agents: List<Agent> by androidx.compose.runtime.mutableStateOf(emptyList())
+    var agents: List<Agent> by mutableStateOf(emptyList())
         private set
-    var sessions: List<ResearchSession> by androidx.compose.runtime.mutableStateOf(emptyList())
+    var sessions: List<ResearchSession> by mutableStateOf(emptyList())
         private set
-    var snapshot: ResearchSnapshot? by androidx.compose.runtime.mutableStateOf(null)
+    var snapshot: ResearchSnapshot? by mutableStateOf(null)
         private set
-    var activeSessionId: String? by androidx.compose.runtime.mutableStateOf(null)
+    var activeSessionId: String? by mutableStateOf(null)
         private set
-    var isLive by androidx.compose.runtime.mutableStateOf(false)
+    var isLive by mutableStateOf(false)
         private set
-    var isLoading by androidx.compose.runtime.mutableStateOf(false)
+    var isLoading by mutableStateOf(false)
         private set
-    var errorMessage: String? by androidx.compose.runtime.mutableStateOf(null)
+    var errorMessage: String? by mutableStateOf(null)
         private set
-    var typingAgents: Set<String> by androidx.compose.runtime.mutableStateOf(emptySet())
+    var typingAgents: Set<String> by mutableStateOf(emptySet())
         private set
-    var searchQuery by androidx.compose.runtime.mutableStateOf("")
+    var searchQuery by mutableStateOf("")
         private set
 
     init {
@@ -140,6 +143,8 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
         activeSessionId = null
         snapshot = null
         typingAgents = emptySet()
+        searchJob?.cancel()
+        searchJob = null
         socket?.close(1000, "Session closed")
         socket = null
         isLive = false
@@ -149,7 +154,9 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
     fun refreshSession(query: String = searchQuery) {
         val id = activeSessionId ?: return
         searchQuery = query
-        viewModelScope.launch {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            if (query.isNotBlank()) delay(250)
             try {
                 val encoded = java.net.URLEncoder.encode(query, Charsets.UTF_8.name())
                 val suffix = if (query.isBlank()) "" else "?q=$encoded"
@@ -312,6 +319,7 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
     }
 
     override fun onCleared() {
+        searchJob?.cancel()
         socket?.close(1000, "App closed")
         http.dispatcher.cancelAll()
         super.onCleared()

@@ -84,12 +84,6 @@ fun WarRoomApp(model: WarRoomViewModel) {
         }
     }
 
-    private data class TimelineEntry(
-        val timestamp: String,
-        val message: ResearchMessage?,
-        val task: ResearchTask?,
-    )
-
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -286,10 +280,10 @@ private fun SessionDashboard(model: WarRoomViewModel, modifier: Modifier = Modif
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DropdownField("Rounds", maxRounds.toString(), listOf("1", "2", "3", "4")) {
+                    DropdownField("Rounds", maxRounds.toString(), listOf("1", "2", "3", "4"), Modifier.weight(1f)) {
                         maxRounds = it.toInt()
                     }
-                    DropdownField("Requests / agent", requestsPerAgent.toString(), listOf("4", "8", "12")) {
+                    DropdownField("Requests / agent", requestsPerAgent.toString(), listOf("4", "8", "12"), Modifier.weight(1f)) {
                         requestsPerAgent = it.toInt()
                     }
                 }
@@ -408,11 +402,14 @@ private fun DropdownField(
     label: String,
     value: String,
     options: List<String>,
+    modifier: Modifier = Modifier,
     onSelected: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }) { Text("$label: $value") }
+    Box(modifier) {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("$label: $value", maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
@@ -423,6 +420,12 @@ private fun DropdownField(
         }
     }
 }
+
+private data class TimelineEntry(
+    val timestamp: String,
+    val message: ResearchMessage?,
+    val task: ResearchTask?,
+)
 
 @Composable
 private fun ResearchRoom(
@@ -557,10 +560,11 @@ private fun ResearchRoom(
                 "To",
                 recipient?.let { id -> snapshot.agents.find { it.id == id }?.name ?: "Agent" } ?: "All agents",
                 listOf("All agents") + snapshot.agents.map { it.name },
+                modifier = Modifier.weight(1f),
             ) { selected ->
                 recipient = snapshot.agents.find { it.name == selected }?.id
             }
-            DropdownField("Request", requestAction.label(), ACTIONS.map { it.label() }) { selected ->
+            DropdownField("Request", requestAction.label(), ACTIONS.map { it.label() }, Modifier.weight(1f)) { selected ->
                 requestAction = ACTIONS.find { it.label() == selected } ?: "message"
             }
         }
