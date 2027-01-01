@@ -227,25 +227,29 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
         }
         socket = http.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                if (activeSessionId == sessionId) {
-                    isLive = true
-                    refreshSession()
+                viewModelScope.launch {
+                    if (activeSessionId == sessionId) {
+                        isLive = true
+                        refreshSession()
+                    }
                 }
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 if (activeSessionId != sessionId) return
-                runCatching { JSONObject(text) }.getOrNull()?.let { event ->
-                    when (event.optString("type")) {
-                        "agent_typing" -> {
-                            val agentId = event.optString("agentId")
-                            typingAgents = if (event.optBoolean("active")) {
-                                typingAgents + agentId
-                            } else {
-                                typingAgents - agentId
+                viewModelScope.launch {
+                    runCatching { JSONObject(text) }.getOrNull()?.let { event ->
+                        when (event.optString("type")) {
+                            "agent_typing" -> {
+                                val agentId = event.optString("agentId")
+                                typingAgents = if (event.optBoolean("active")) {
+                                    typingAgents + agentId
+                                } else {
+                                    typingAgents - agentId
+                                }
                             }
+                            else -> refreshSession()
                         }
-                        else -> refreshSession()
                     }
                 }
             }
@@ -255,9 +259,11 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (activeSessionId == sessionId) {
-                    isLive = false
-                    errorMessage = t.message ?: "Live connection lost. Reconnecting…"
+                viewModelScope.launch {
+                    if (activeSessionId == sessionId) {
+                        isLive = false
+                        errorMessage = t.message ?: "Live connection lost. Reconnecting…"
+                    }
                 }
                 connectionLost(sessionId)
             }
@@ -265,9 +271,9 @@ class WarRoomViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun connectionLost(sessionId: String) {
-        if (activeSessionId != sessionId) return
-        isLive = false
         viewModelScope.launch {
+            if (activeSessionId != sessionId) return@launch
+            isLive = false
             delay(1800)
             if (activeSessionId == sessionId && !isLive) connectSocket(sessionId)
         }
