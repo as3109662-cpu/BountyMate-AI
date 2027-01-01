@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10141c">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>AI Research War Room · BountyMate</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="BountyMate home"><span class="brand-mark">B</span><span>BountyMate <small>RESEARCH</small></span></a>
+      <div class="top-meta"><span class="live-dot"></span><span id="connection-label">Offline</span><span class="divider"></span><span id="model-label">Checking provider…</span></div>
+      <button class="button button-outline" id="new-session">＋ New session</button>
+    </header>
+    <section class="layout">
+      <aside class="sidebar">
+        <div class="side-heading"><span>WORKSPACE</span><button class="icon-button" id="refresh-sessions" title="Refresh sessions">↻</button></div>
+        <div id="session-list" class="session-list"></div>
+        <div class="sidebar-note"><span class="shield">◇</span><div><strong>Authorized research only</strong><p>Agents analyze supplied context and evidence. They do not scan targets or verify findings through network activity.</p></div></div>
+        <div class="side-footer">BOUNTYMATE AI <span>·</span> WAR ROOM</div>
+      </aside>
+      <section class="main-panel">
+        <div id="setup-view" class="setup-view">
+          <div class="eyebrow"><span class="live-dot"></span> MULTI-AGENT ORCHESTRATION</div>
+          <h1>AI Research <span>War Room</span></h1>
+          <p class="lede">A shared research session where specialist agents analyze, question, and review the same evidence.</p>
+          <form id="session-form" class="setup-card">
+            <label class="field-label" for="scope">Authorized scope <span class="required">Required</span></label>
+            <input id="scope" required maxlength="20000" placeholder="Describe the program, asset, or scope you are authorized to research">
+            <label class="field-label" for="context">Research context <span class="muted">Optional · supplied notes, API docs, code excerpts</span></label>
+            <textarea id="context" rows="4" maxlength="20000" placeholder="Paste or summarize materials for agents to analyze. Do not include secrets."></textarea>
+            <div class="field-row"><label class="field-label">Participating agents <span class="muted">Select the agents for this session</span></label><span id="agent-count" class="count">0 selected</span></div>
+            <div id="agent-picker" class="agent-picker"></div>
+            <div class="limits-row">
+              <label>Max discussion rounds <select id="max-rounds"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+              <label>Requests per agent <select id="request-limit"><option>4</option><option selected>8</option><option>12</option></select></label>
+            </div>
+            <p id="setup-error" class="error" role="alert"></p>
+            <button type="submit" class="button button-primary full-button">Create research session <span>→</span></button>
+            <p class="fineprint">Model calls use the provider configured on this server. Responses are saved in your local session database.</p>
+          </form>
+        </div>
+        <div id="room-view" class="room-view hidden">
+          <div class="room-titlebar">
+            <div><div class="eyebrow"><span class="live-dot"></span> RESEARCH SESSION</div><h1 id="room-title">—</h1><p id="room-scope" class="room-scope"></p></div>
+            <div class="room-actions">
+              <button class="button button-primary small hidden" id="start-button">▶ Start research</button>
+              <button class="button button-outline small" id="pause-button">Ⅱ Pause</button>
+              <button class="button button-outline small hidden" id="resume-button">▶ Resume</button>
+              <button class="button button-danger small" id="stop-button">■ Stop</button>
+              <button class="button button-outline small" id="export-button">↓ Export</button>
+            </div>
+          </div>
+          <div class="agent-strip" id="agent-strip"></div>
+          <div class="room-tabs">
+            <button class="tab active" data-mode="group">Group chat</button>
+            <button class="tab" data-mode="threads">Agent threads</button>
+            <button class="tab" data-mode="timeline">Research timeline</button>
+            <div class="filter-wrap"><label for="agent-filter">View</label><select id="agent-filter"><option value="">All agents</option></select></div>
+            <div class="search-wrap"><span>⌕</span><input id="message-search" placeholder="Search discussion" aria-label="Search discussion"></div>
+          </div>
+          <div id="thread-select-wrap" class="thread-select-wrap hidden"><label for="thread-select">Conversation</label><select id="thread-select"></select></div>
+          <div id="timeline" class="timeline hidden"></div>
+          <div id="conversation" class="conversation" aria-live="polite"></div>
+          <div id="typing" class="typing hidden"></div>
+          <form id="composer" class="composer">
+            <div class="composer-tools">
+              <select id="recipient" aria-label="Message recipient"><option value="">All agents</option></select>
+              <select id="action" aria-label="Request type">
+                <option value="message">Message agents</option>
+                <option value="explain">Explain a finding</option>
+                <option value="review">Review a conclusion</option>
+                <option value="second-opinion">Request second opinion</option>
+                <option value="fresh-analysis">Request fresh analysis</option>
+              </select>
+              <span class="composer-hint">Only the selected agent(s) receive this request</span>
+            </div>
+            <div class="compose-line"><textarea id="message-input" rows="2" maxlength="20000" placeholder="Share context, ask a question, or request a review…" required></textarea><button type="submit" class="send-button" aria-label="Send message">↑</button></div>
+          </form>
+          <div id="status-line" class="status-line"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
