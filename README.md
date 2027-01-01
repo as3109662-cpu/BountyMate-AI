@@ -39,3 +39,31 @@ This initial version intentionally does not implement user authentication or mul
 ```sh
 npm test
 ```
+
+## Android app
+
+The native Android client is in [`android/`](android/). It uses Kotlin, Jetpack Compose Material 3, and connects to the same REST/WebSocket endpoints as the browser war room.
+
+Requirements: Android Studio or Android SDK Platform 35, JDK 17+, and an authorized backend. Start the backend with `npm start`; for the Android emulator, the app defaults to `http://10.0.2.2:8080`. A physical device needs a reachable backend URL configured in the app. Since the backend binds to localhost by default, expose it to a trusted LAN only when needed (`HOST=0.0.0.0`) and use suitable network protections.
+
+Build and install a locally signed debug APK:
+
+```sh
+cd android
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+To produce a signed release APK, create a private keystore and pass its settings through environment variables; never commit the keystore:
+
+```sh
+keytool -genkeypair -v -keystore bountymate-release.jks -alias bountymate \
+  -keyalg RSA -keysize 2048 -validity 10000
+export BMT_RELEASE_STORE_FILE="$PWD/bountymate-release.jks"
+export BMT_RELEASE_STORE_PASSWORD="your-keystore-password"
+export BMT_RELEASE_KEY_ALIAS="bountymate"
+export BMT_RELEASE_KEY_PASSWORD="your-key-password"
+./gradlew assembleRelease
+```
+
+Without those signing variables, `assembleRelease` builds an **unsigned** APK. The `Android build` GitHub Actions workflow builds debug and release variants and uploads both as a workflow artifact; it does not publish an empty package.
